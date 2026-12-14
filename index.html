@@ -197,16 +197,22 @@ function setMusicVolume(v) { bgMusic.volume = v; }
 function pauseGame() { if (state !== STATE.PLAYING) return; state = STATE.PAUSED; touchControls.classList.remove('show'); mobilePause.classList.remove('show'); beep(300, 0.1); setMusicVolume(MUSIC_VOL_MENU); }
 function resumeGame() { if (state !== STATE.PAUSED) return; state = STATE.PLAYING; touchControls.classList.add('show'); mobilePause.classList.add('show'); beep(500, 0.1); setMusicVolume(MUSIC_VOL_GAME); }
 mobilePause.addEventListener('click', pauseGame);
-
-function firstInteraction() {
+function unlockAndStartAudio() {
   if (!audioCtx) {
     try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
   }
-  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-  startMusic();
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+  if (musicOn && !musicStarted) {
+    startMusic();
+  }
 }
-window.addEventListener('pointerdown', firstInteraction, { once: true });
-window.addEventListener('keydown', firstInteraction, { once: true });
+
+window.addEventListener('pointerdown', unlockAndStartAudio, { passive: true });
+window.addEventListener('touchstart', unlockAndStartAudio, { passive: true });
+window.addEventListener('keydown', unlockAndStartAudio, { passive: true });
+
 
 /* Carregamento de Imagens */
 function loadSmartImage(candidates) {
